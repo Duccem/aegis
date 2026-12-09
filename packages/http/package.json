@@ -1,0 +1,20 @@
+{
+  "name": "@aegis/http",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aegis/domain": "workspace:*",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@aegis/config": "workspace:*",
+    "@types/express": "^5.0.6",
+    "typescript": "catalog:"
+  }
+}
