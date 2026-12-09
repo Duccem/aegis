@@ -14,6 +14,7 @@ export class DomainEventRegistry {
 
   serialize(event: DomainEvent): SerializedDomainEvent {
     return {
+      eventId: event.id,
       eventName: event.name,
       occurredOn: event.occurredOn.toISOString(),
       attributes: event.toPrimitives(),
@@ -28,8 +29,10 @@ export class DomainEventRegistry {
       );
     }
     return eventClass.fromPrimitives(
+      data.eventId,
       new Date(data.occurredOn),
       data.attributes,
     );
   }
 }
+

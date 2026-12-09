@@ -35,7 +35,14 @@ export class BullMQDomainEventBus extends DomainEventBus {
       const data = this.registry.serialize(event);
       for (const queueName of this.routing.queuesFor(event.name)) {
         const jobs = jobsByQueue.get(queueName) ?? [];
-        jobs.push({ name: event.name, data, opts: DEFAULT_JOB_OPTIONS });
+        jobs.push({
+          name: event.name,
+          data,
+          opts: {
+            jobId: event.id,
+            ...DEFAULT_JOB_OPTIONS,
+          },
+        });
         jobsByQueue.set(queueName, jobs);
       }
     }
@@ -63,3 +70,4 @@ export class BullMQDomainEventBus extends DomainEventBus {
     return queue;
   }
 }
+

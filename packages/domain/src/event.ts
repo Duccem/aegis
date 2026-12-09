@@ -14,6 +14,7 @@ export abstract class DomainEvent {
 
   abstract toPrimitives(): DomainEventAttributes;
   static fromPrimitives: (
+    eventId: string,
     occurredOn: Date,
     attributes: DomainEventAttributes,
   ) => DomainEvent;
@@ -21,6 +22,7 @@ export abstract class DomainEvent {
 
 export type DomainEventClass = {
   fromPrimitives(
+    eventId: string,
     occurredOn: Date,
     attributes: DomainEventAttributes,
   ): DomainEvent;
@@ -29,6 +31,7 @@ export type DomainEventClass = {
 export type DomainEventName<T extends DomainEvent> = Pick<T, "name">;
 
 export type SerializedDomainEvent = {
+  eventId: string;
   eventName: string;
   occurredOn: string; // ISO: Redis guarda JSON, no Date
   attributes: DomainEventAttributes;
