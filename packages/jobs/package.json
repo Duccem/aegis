@@ -1,0 +1,23 @@
+{
+  "name": "@aegis/jobs",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "redis:start": "docker compose up -d",
+    "redis:watch": "docker compose up",
+    "redis:stop": "docker compose stop",
+    "redis:down": "docker compose down"
+  },
+  "dependencies": {
+    "@aegis/domain": "workspace:*",
+    "bullmq": "^6.7.13"
+  },
+  "devDependencies": {
+    "@aegis/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

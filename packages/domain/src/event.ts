@@ -1,11 +1,14 @@
 export type DomainEventAttributes = { [key: string]: unknown };
 export abstract class DomainEvent {
   public readonly occurredOn: Date;
+  public readonly id: string;
 
   constructor(
     public readonly name: string,
+    id?: string,
     occurredOn?: Date,
   ) {
+    this.id = id ? id : crypto.randomUUID();
     this.occurredOn = occurredOn ?? new Date();
   }
 
@@ -16,7 +19,20 @@ export abstract class DomainEvent {
   ) => DomainEvent;
 }
 
+export type DomainEventClass = {
+  fromPrimitives(
+    occurredOn: Date,
+    attributes: DomainEventAttributes,
+  ): DomainEvent;
+};
+
 export type DomainEventName<T extends DomainEvent> = Pick<T, "name">;
+
+export type SerializedDomainEvent = {
+  eventName: string;
+  occurredOn: string; // ISO: Redis guarda JSON, no Date
+  attributes: DomainEventAttributes;
+};
 
 export abstract class DomainEventBus {
   abstract publish(event: DomainEvent[]): Promise<void>;
@@ -30,6 +46,14 @@ export abstract class DomainEventSubscriber<T extends DomainEvent> {
 
 export abstract class EventStore {
   abstract append(events: DomainEvent[]): Promise<void>;
-  abstract consume(batch: number): Promise<DomainEvent[]>;
+  /**
+   * Entrega hasta `batch` eventos pendientes a `handler`. Solo se confirman
+   * (y dejan de estar pendientes) si `handler` resuelve; si lanza, se vuelven
+   * a entregar más adelante (at-least-once). Devuelve cuántos eventos se entregaron.
+   */
+  abstract consume(
+    batch: number,
+    handler: (events: DomainEvent[]) => Promise<void>,
+  ): Promise<number>;
 }
 

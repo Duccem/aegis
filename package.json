@@ -20,6 +20,10 @@
     "db:watch": "turbo run db:watch -F @aegis/db --",
     "db:stop": "turbo run db:stop -F @aegis/db --",
     "db:down": "turbo run db:down -F @aegis/db --",
+    "redis:start": "turbo run redis:start -F @aegis/jobs --",
+    "redis:watch": "turbo run redis:watch -F @aegis/jobs --",
+    "redis:stop": "turbo run redis:stop -F @aegis/jobs --",
+    "redis:down": "turbo run redis:down -F @aegis/jobs --",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
     "auth:generate": "cd apps/server && pnpm run auth:generate"

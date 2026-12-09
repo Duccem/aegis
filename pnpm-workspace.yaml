@@ -3,6 +3,7 @@ packages:
   - packages/*
 allowBuilds:
   esbuild: true
+  msgpackr-extract: true
 catalog:
   zod: ^4.6.7
   typescript: ^6.0.3

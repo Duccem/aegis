@@ -51,6 +51,19 @@
     },
     "db:down": {
       "cache": false
+    },
+    "redis:start": {
+      "cache": false
+    },
+    "redis:stop": {
+      "cache": false
+    },
+    "redis:watch": {
+      "cache": false,
+      "persistent": true
+    },
+    "redis:down": {
+      "cache": false
     }
   },
   "globalEnv": [
