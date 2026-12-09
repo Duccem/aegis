@@ -1,0 +1,19 @@
+{
+  "name": "@aegis/di",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aegis/domain": "workspace:*",
+    "diod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@aegis/config": "workspace:*",
+    "typescript": "catalog:"
+  }
+}
