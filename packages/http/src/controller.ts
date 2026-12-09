@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { DomainError } from "../core/error";
+import type { DomainError } from "@aegis/domain/error";
 export abstract class Controller {
   protected abstract handler(req: Request, res: Response): Promise<void | any>;
 
