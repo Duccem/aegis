@@ -1,0 +1,3 @@
+{
+  "extends": "@aegis/config/tsconfig.base.json"
+}

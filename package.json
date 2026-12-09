@@ -1,0 +1,38 @@
+{
+  "name": "aegis",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "check-types": "turbo run check-types",
+    "dev:web": "turbo run dev -F web --",
+    "dev:server": "turbo run dev -F server --",
+    "db:push": "turbo run db:push -F @aegis/db --",
+    "db:studio": "turbo run db:studio -F @aegis/db --",
+    "db:generate": "turbo run db:generate -F @aegis/db --",
+    "db:migrate": "turbo run db:migrate -F @aegis/db --",
+    "db:start": "turbo run db:start -F @aegis/db --",
+    "db:watch": "turbo run db:watch -F @aegis/db --",
+    "db:stop": "turbo run db:stop -F @aegis/db --",
+    "db:down": "turbo run db:down -F @aegis/db --",
+    "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
+    "auth:generate": "cd apps/server && pnpm run auth:generate"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@aegis/config": "workspace:*",
+    "@types/node": "catalog:",
+    "turbo": "^2.11.11",
+    "typescript": "catalog:",
+    "varlock": "catalog:"
+  },
+  "packageManager": "pnpm@11.5.1"
+}

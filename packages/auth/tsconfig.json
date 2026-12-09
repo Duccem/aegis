@@ -1,0 +1,6 @@
+{
+  "extends": "@aegis/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  }
+}
