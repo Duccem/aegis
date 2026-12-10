@@ -1,5 +1,5 @@
 export abstract class ValueObject<T> {
-  protected readonly value: T;
+  public readonly value: T;
 
   constructor(value: T) {
     this.value = value;
@@ -52,6 +52,10 @@ export class NumberValueObject extends ValueObject<number> {
 
   toString(): string {
     return this.value.toString();
+  }
+
+  static fromValue(value: number): NumberValueObject {
+    return new NumberValueObject(value);
   }
 }
 

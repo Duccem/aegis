@@ -14,6 +14,10 @@
   "dependencies": {
     "@aegis/auth": "workspace:*",
     "@aegis/db": "workspace:*",
+    "@aegis/di": "workspace:*",
+    "@aegis/domain": "workspace:*",
+    "@aegis/http": "workspace:*",
+    "@aegis/jobs": "workspace:*",
     "better-auth": "catalog:",
     "cors": "^2.8.6",
     "express": "^5.3.0",

@@ -81,6 +81,18 @@ importers:
       '@aegis/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@aegis/di':
+        specifier: workspace:*
+        version: link:../../packages/dependency-injection
+      '@aegis/domain':
+        specifier: workspace:*
+        version: link:../../packages/domain
+      '@aegis/http':
+        specifier: workspace:*
+        version: link:../../packages/http
+      '@aegis/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
       better-auth:
         specifier: 'catalog:'
         version: 1.7.29(@opentelemetry/api@1.9.1)(drizzle-kit@1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)))(drizzle-orm@1.0.0-rc.6(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
