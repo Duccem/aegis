@@ -1,0 +1,8 @@
+# Levanta todos los servicios de infraestructura del monorepo.
+# Cada paquete mantiene su propio docker-compose.yml; aquí solo se incluyen.
+# Al añadir un docker-compose.yml en un paquete nuevo, agrégalo a esta lista.
+name: aegis
+
+include:
+  - path: ./packages/db/docker-compose.yml
+  - path: ./packages/jobs/docker-compose.yml

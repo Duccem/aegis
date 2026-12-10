@@ -21,3 +21,4 @@ services:
 
 volumes:
   aegis_postgres_data:
+    name: aegis_aegis_postgres_data

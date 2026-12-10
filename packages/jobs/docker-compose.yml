@@ -18,3 +18,4 @@ services:
 
 volumes:
   aegis_redis_data:
+    name: aegis-jobs_aegis_redis_data
