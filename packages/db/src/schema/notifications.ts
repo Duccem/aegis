@@ -24,7 +24,7 @@ export const notificationChannels = pgTable(
   "notification_channels",
   {
     id: uuid("id").primaryKey().$defaultFn(v7),
-    organizationId: text("organization_id")
+    organizationId: uuid("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     type: notificationChannelType("type").notNull(),
@@ -39,7 +39,7 @@ export const notificationChannels = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
-    createdByUserId: text("created_by_user_id").references(() => user.id, {
+    createdByUserId: uuid("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     ...timestamps,
@@ -52,7 +52,7 @@ export const notifications = pgTable(
   "notifications",
   {
     id: uuid("id").primaryKey().$defaultFn(v7),
-    organizationId: text("organization_id")
+    organizationId: uuid("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     channelId: uuid("channel_id").references(() => notificationChannels.id, {

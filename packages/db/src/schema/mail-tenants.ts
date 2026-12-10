@@ -27,7 +27,7 @@ export const mailTenants = pgTable(
   "mail_tenants",
   {
     id: uuid("id").primaryKey().$defaultFn(v7),
-    organizationId: text("organization_id")
+    organizationId: uuid("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     provider: mailProvider("provider").notNull(),
@@ -41,7 +41,7 @@ export const mailTenants = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     status: tenantStatus("status").notNull().default("pending"),
-    connectedByUserId: text("connected_by_user_id").references(() => user.id, {
+    connectedByUserId: uuid("connected_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     connectedAt: ts("connected_at"),

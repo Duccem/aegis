@@ -13,10 +13,10 @@ export const auditLog = pgTable(
   "audit_log",
   {
     id: uuid("id").primaryKey().$defaultFn(v7),
-    organizationId: text("organization_id")
+    organizationId: uuid("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
-    actorUserId: text("actor_user_id").references(() => user.id, {
+    actorUserId: uuid("actor_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     /** "system" para acciones automáticas (workers, crons). */
@@ -35,3 +35,4 @@ export const auditLog = pgTable(
     index("audit_log_actor_idx").on(t.actorUserId, t.occurredAt),
   ],
 );
+

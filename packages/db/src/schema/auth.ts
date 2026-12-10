@@ -123,7 +123,7 @@ export const invitation = pgTable(
   "invitation",
   {
     id: uuid("id").primaryKey().$defaultFn(v7),
-    organizationId: text("organization_id")
+    organizationId: uuid("organization_id")
       .notNull()
       .references(() => organization.id, { onDelete: "cascade" }),
     email: text("email").notNull(),

@@ -41,7 +41,7 @@ export const incidents = pgTable(
     status: incidentStatus("status").notNull().default("open"),
     /** Agrupa la campaña: todas las copias con este Message-ID o este hash de cuerpo. */
     groupingKey: text("grouping_key"),
-    assignedToUserId: text("assigned_to_user_id").references(() => user.id, {
+    assignedToUserId: uuid("assigned_to_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     affectedMailboxCount: integer("affected_mailbox_count")
@@ -128,7 +128,7 @@ export const responsePolicies = pgTable(
     conditions: jsonb("conditions").$type<ResponsePolicyConditions>().notNull(),
     actions: jsonb("actions").$type<ResponsePolicyAction[]>().notNull(),
     version: integer("version").notNull().default(1),
-    createdByUserId: text("created_by_user_id").references(() => user.id, {
+    createdByUserId: uuid("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     ...timestamps,
@@ -159,11 +159,11 @@ export const remediationActions = pgTable(
       onDelete: "set null",
     }),
     /** null = acción automática del sistema. */
-    requestedByUserId: text("requested_by_user_id").references(() => user.id, {
+    requestedByUserId: uuid("requested_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     /** Admin que aprobó o rechazó (cuando status pasó por "awaiting_approval"). */
-    decidedByUserId: text("decided_by_user_id").references(() => user.id, {
+    decidedByUserId: uuid("decided_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     decidedAt: ts("decided_at"),
@@ -197,7 +197,7 @@ export const incidentEvents = pgTable(
       .notNull()
       .references(() => incidents.id, { onDelete: "cascade" }),
     type: text("type").notNull(), // "opened", "message_added", "status_changed", "assigned", "comment", "remediation"...
-    actorUserId: text("actor_user_id").references(() => user.id, {
+    actorUserId: uuid("actor_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     data: jsonb("data").$type<Record<string, unknown>>(),
@@ -225,7 +225,7 @@ export const userReports = pgTable(
     comment: text("comment"),
     /** Resultado de la revisión: sirve para medir falsos negativos del sistema. */
     reviewVerdict: verdict("review_verdict"),
-    reviewedByUserId: text("reviewed_by_user_id").references(() => user.id, {
+    reviewedByUserId: uuid("reviewed_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     reviewedAt: ts("reviewed_at"),

@@ -33,7 +33,7 @@ export const simulationTemplates = pgTable(
   "simulation_templates",
   {
     id: uuid("id").primaryKey().$defaultFn(v7),
-    organizationId: text("organization_id").references(() => organization.id, {
+    organizationId: uuid("organization_id").references(() => organization.id, {
       onDelete: "cascade",
     }),
     name: text("name").notNull(),
@@ -48,7 +48,7 @@ export const simulationTemplates = pgTable(
     bodyHtml: text("body_html").notNull(),
     /** Página que ve quien hace click: explica qué señales debió notar. */
     landingPageHtml: text("landing_page_html"),
-    createdByUserId: text("created_by_user_id").references(() => user.id, {
+    createdByUserId: uuid("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     ...timestamps,
@@ -70,7 +70,7 @@ export const simulationCampaigns = pgTable(
     sendWindowHours: integer("send_window_hours").notNull().default(0),
     startedAt: ts("started_at"),
     completedAt: ts("completed_at"),
-    createdByUserId: text("created_by_user_id").references(() => user.id, {
+    createdByUserId: uuid("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     ...timestamps,
@@ -147,7 +147,7 @@ export const trainingModules = pgTable(
   "training_modules",
   {
     id: uuid("id").primaryKey().$defaultFn(v7),
-    organizationId: text("organization_id").references(() => organization.id, {
+    organizationId: uuid("organization_id").references(() => organization.id, {
       onDelete: "cascade",
     }),
     title: text("title").notNull(),
@@ -188,7 +188,7 @@ export const trainingAssignments = pgTable(
     /** Los empleados no tienen cuenta en Aegis: acceden con un enlace con token. */
     accessToken: text("access_token").notNull(),
     /** null = la asignó el sistema (sugerencia por riesgo o simulación fallida). */
-    assignedByUserId: text("assigned_by_user_id").references(() => user.id, {
+    assignedByUserId: uuid("assigned_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     assignedAt: ts("assigned_at").notNull().defaultNow(),

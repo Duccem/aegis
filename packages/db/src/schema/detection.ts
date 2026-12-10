@@ -44,7 +44,7 @@ export const detectionRules = pgTable(
     severity: severity("severity").notNull(),
     threatType: threatType("threat_type"),
     version: integer("version").notNull().default(1),
-    createdByUserId: text("created_by_user_id").references(() => user.id, {
+    createdByUserId: uuid("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     ...timestamps,
@@ -149,7 +149,7 @@ export const senderLists = pgTable(
     value: text("value").notNull(),
     reason: text("reason"),
     expiresAt: ts("expires_at"),
-    createdByUserId: text("created_by_user_id").references(() => user.id, {
+    createdByUserId: uuid("created_by_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
     createdAt: ts("created_at").notNull().defaultNow(),
