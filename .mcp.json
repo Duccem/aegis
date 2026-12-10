@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "drizzle": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "pnpm",
+        "--dir",
+        "packages/db",
+        "exec",
+        "drizzle-kit",
+        "mcp"
+      ],
+      "env": {}
+    }
+  }
+}
