@@ -12,8 +12,10 @@
     "@aegis/db": "workspace:*",
     "@better-auth/core": "1.7.29",
     "@better-auth/drizzle-adapter": "1.7.29",
+    "@better-auth/redis-storage": "^1.7.30",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
+    "ioredis": "^6.1.1",
     "zod": "catalog:"
   },
   "devDependencies": {

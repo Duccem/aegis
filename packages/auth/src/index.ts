@@ -10,6 +10,8 @@ import {
   organization,
 } from "better-auth/plugins";
 import { ac, roles } from "./roles";
+import type Redis from "ioredis";
+import { redisStorage } from "@better-auth/redis-storage";
 
 export type AuthConfig = {
   BETTER_AUTH_URL: string;
@@ -24,6 +26,7 @@ export type AuthConfig = {
 export function createAuth(
   env: AuthConfig,
   database: Database,
+  redis: Redis,
   desktopOrigins: readonly string[] = [],
 ) {
   return betterAuth({
@@ -31,6 +34,16 @@ export function createAuth(
       provider: "pg",
       schema,
     }),
+    secondaryStorage: redisStorage({
+      client: redis,
+      keyPrefix: "aegis-auth:",
+    }),
+    rateLimit: {
+      enabled: true,
+      storage: "secondary-storage",
+      window: 15,
+      max: 120,
+    },
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: [env.CORS_ORIGIN, ...desktopOrigins],
@@ -106,3 +119,4 @@ export type BetterUser = ReturnType<
 export type BetterOrganization = ReturnType<
   typeof createAuth
 >["$Infer"]["ActiveOrganization"];
+
