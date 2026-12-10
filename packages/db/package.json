@@ -21,6 +21,7 @@
     "@aegis/domain": "workspace:*",
     "drizzle-orm": "catalog:",
     "pg": "^8.23.1",
+    "uuid": "^14.0.3",
     "zod": "catalog:"
   },
   "devDependencies": {
