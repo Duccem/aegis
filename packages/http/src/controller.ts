@@ -9,6 +9,7 @@ export abstract class Controller {
     } catch (error) {
       console.log(`[BaseController]: Uncaught controller error`);
       console.log(error);
+      this.internalServerError(res);
     }
   }
 
