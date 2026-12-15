@@ -63,6 +63,8 @@ export function createAuth(
         enabled: true,
         clientId: env.MICROSOFT_CLIENT_ID,
         clientSecret: env.MICROSOFT_CLIENT_SECRET,
+        tenantId: "organizations",
+        prompt: "select_account",
       },
     },
     hooks: {

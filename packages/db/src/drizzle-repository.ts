@@ -1,9 +1,6 @@
-import {
-  Repository,
-  type Transaction,
-  UnitOfWork,
-} from "@aegis/domain/repository";
+import { Repository, UnitOfWork } from "@aegis/domain/repository";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import type { Database } from ".";
 
 export class DrizzleClient {
   constructor(private readonly client: NodePgDatabase) {}
@@ -16,19 +13,19 @@ export class DrizzleClient {
 }
 
 export class DrizzleRepository extends Repository {
-  constructor(protected client: DrizzleClient | null = null) {
+  constructor(protected client: Database | null = null) {
     super();
   }
 
-  transacting(transaction: DrizzleClient | null): void {
+  transacting(transaction: Database | null): void {
     this.client = transaction;
   }
 
-  protected get database(): Transaction {
+  protected get database(): Database {
     if (!this.client) {
       throw new Error("No transaction client available");
     }
-    return this.client.connection;
+    return this.client;
   }
 }
 
