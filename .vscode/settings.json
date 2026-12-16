@@ -8,6 +8,6 @@
     "**/Thumbs.db": true,
     "**/node_modules": true
   },
-  "cSpell.words": ["bullmq", "diod", "redis"]
+  "cSpell.words": ["bullmq", "diod", "nlike", "redis"]
 }
 

@@ -8,6 +8,9 @@ import {
   type TenantPrimitives,
 } from "../domain/tenant";
 import { mailTenants } from "@aegis/db/schema/mail-tenants";
+import type { Criteria, Pagination } from "@aegis/domain/criteria";
+import type { Collection } from "@aegis/domain/repository";
+import { count, eq } from "drizzle-orm";
 
 export class DrizzleTenantRepository
   extends DrizzleRepository
@@ -38,7 +41,10 @@ export class DrizzleTenantRepository
       });
   }
 
-  async findByExternalId(externalId: TenantExternalId): Promise<Tenant | null> {
+  async findByExternalId(
+    externalId: TenantExternalId,
+    _: Criteria,
+  ): Promise<Tenant | null> {
     const data = await this.database.query.mailTenants.findFirst({
       where: {
         externalTenantId: externalId.value,
@@ -55,14 +61,29 @@ export class DrizzleTenantRepository
     return TenantMapper.fromPrimitives(data as unknown as TenantPrimitives);
   }
 
-  async listByOrganization(orgId: TenantOrganizationId): Promise<Tenant[]> {
-    const data = await this.database.query.mailTenants.findMany({
-      where: { organizationId: orgId.value },
-    });
+  async listByOrganization(
+    orgId: TenantOrganizationId,
+    pag: Pagination,
+  ): Promise<Collection<Tenant>> {
+    const pagination = pag.toObject();
+    const [data, total] = await Promise.all([
+      this.database.query.mailTenants.findMany({
+        where: { organizationId: orgId.value },
+        limit: pagination.limit,
+        offset: pagination.offset,
+      }),
+      this.database
+        .select({ count: count(mailTenants.id) })
+        .from(mailTenants)
+        .where(eq(mailTenants.organizationId, orgId.value)),
+    ]);
 
-    return data.map((tenant) =>
-      TenantMapper.fromPrimitives(tenant as unknown as TenantPrimitives),
-    );
+    return {
+      data: data.map((tenant) =>
+        TenantMapper.fromPrimitives(tenant as unknown as TenantPrimitives),
+      ),
+      total: total.at(0)?.count ?? 0,
+    };
   }
 }
 

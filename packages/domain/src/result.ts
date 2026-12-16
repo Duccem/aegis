@@ -1,46 +1,28 @@
-export type Success<R> = { kind: "success"; value: R };
-export type Failure<E> = { kind: "failure"; error: E };
+export abstract class Result<R = void, E = Error> {
+  protected constructor() {}
 
-export class Result<R, E> {
-  private constructor(private readonly result: Success<R> | Failure<E>) {}
+  abstract isSuccess(): this is Success<R>;
 
-  get value(): R | undefined {
-    if (this.result.kind === "success") {
-      return this.result.value;
+  abstract isFailure(): this is Failure<E>;
+
+  static success(): Success<void>;
+  static success<R>(value: R): Success<R>;
+  static success<R>(value?: R): Success<R | void> {
+    return new Success(value as R);
+  }
+
+  static failure<E>(error: E): Failure<E> {
+    return new Failure<E>(error);
+  }
+
+  match<U, B>(onSuccess: (value: R) => U, onFail: (error: E) => B): U | B {
+    if (this.isSuccess()) {
+      return onSuccess(this.value);
     }
-    return undefined;
-  }
-
-  get error(): E | undefined {
-    if (this.result.kind === "failure") {
-      return this.result.error;
+    if (this.isFailure()) {
+      return onFail(this.error);
     }
-    return undefined;
-  }
-
-  static success<R, E>(value: R): Result<R, E> {
-    return new Result<R, E>({ kind: "success", value });
-  }
-
-  static failure<R, E>(error: E): Result<R, E> {
-    return new Result<R, E>({ kind: "failure", error });
-  }
-
-  isSuccess(): this is Result<R, never> {
-    return this.result.kind === "success";
-  }
-
-  isFailure(): this is Result<never, E> {
-    return this.result.kind === "failure";
-  }
-
-  match<U>(onSuccess: (value: R) => U, onFail: (error: E) => U): U {
-    switch (this.result.kind) {
-      case "failure":
-        return onFail(this.result.error);
-      case "success":
-        return onSuccess(this.result.value);
-    }
+    return undefined as never;
   }
 
   map<U>(fn: (value: R) => U): Result<U, E> {
@@ -67,7 +49,7 @@ export class Result<R, E> {
     );
   }
 
-  static run<R, E>(closure: () => R): Result<R, E> {
+  static run<R, E>(closure: () => R): Result<R | void, E> {
     try {
       const result = closure();
       return Result.success(result);
@@ -78,7 +60,7 @@ export class Result<R, E> {
 
   static async runPromise<R, E>(
     closure: () => Promise<R>,
-  ): Promise<Result<R, E>> {
+  ): Promise<Result<R | void, E>> {
     try {
       const result = await closure();
       return Result.success(result);
@@ -88,7 +70,35 @@ export class Result<R, E> {
   }
 }
 
-export function ok<R>(value: R): Result<R, never> {
+export class Success<R = void> extends Result<R, never> {
+  constructor(public readonly value: R) {
+    super();
+  }
+
+  isSuccess(): this is Success<R> {
+    return true;
+  }
+
+  isFailure(): this is Failure<never> {
+    return false;
+  }
+}
+
+export class Failure<E = Error> extends Result<never, E> {
+  constructor(public readonly error: E) {
+    super();
+  }
+
+  isSuccess(): this is Success<never> {
+    return false;
+  }
+
+  isFailure(): this is Failure<E> {
+    return true;
+  }
+}
+
+export function ok<R>(value: R): Result<R | void, never> {
   return Result.success(value);
 }
 

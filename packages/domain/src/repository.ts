@@ -11,3 +11,8 @@ export abstract class UnitOfWork<
     callback: (repositories: Repositories) => Promise<T>,
   ) => Promise<T>;
 }
+
+export type Collection<T> = {
+  data: T[];
+  total: number;
+};
