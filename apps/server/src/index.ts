@@ -4,6 +4,7 @@ import express from "express";
 
 import { ENV } from "./env.server";
 import { auth } from "./services";
+import { errorHandler } from "./contexts/shared/infrastructure/error-catch";
 
 const app = express();
 
@@ -24,6 +25,9 @@ app.get("/", (_req, res) => {
   res.status(200).send("OK");
 });
 
+app.use(errorHandler);
+
 app.listen(3000, () => {
   console.log("Server is running on http://localhost:3000");
 });
+
