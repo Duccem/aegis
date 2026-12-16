@@ -1,20 +1,19 @@
-// application/cron/cron-job.ts
 export type CronSchedule =
   | { pattern: string; timezone?: string } // "0 3 * * *"
   | { everyMs: number }; // cada N ms
 
 export type CronJobOptions = {
-  attempts?: number; // reintentos si run() lanza
+  attempts?: number;
   backoffMs?: number;
-  timeoutMs?: number; // tiempo máximo por ejecución
-  allowOverlap?: boolean; // por defecto false: nunca dos ejecuciones a la vez
+  timeoutMs?: number;
+  allowOverlap?: boolean;
 };
 
 export interface CronJobContext {
-  executionId: string; // único por disparo, se mantiene en los reintentos
+  executionId: string;
   scheduledAt: Date;
   attempt: number;
-  signal: AbortSignal; // se aborta al vencer el timeout o en el shutdown
+  signal: AbortSignal;
 }
 
 export abstract class CronJob {
@@ -29,7 +28,7 @@ export abstract class CronJob {
 
 export abstract class CronScheduler {
   abstract start(jobs: CronJob[]): Promise<void>;
-  abstract trigger(name: string): Promise<void>; // ejecutar ya, para operación o soporte
+  abstract trigger(name: string): Promise<void>;
   abstract stop(): Promise<void>;
 }
 
@@ -38,3 +37,4 @@ export class CronJobTimeoutError extends Error {
     super(`El cron "${name}" superó el timeout de ${ms} ms`);
   }
 }
+

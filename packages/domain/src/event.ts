@@ -33,7 +33,7 @@ export type DomainEventName<T extends DomainEvent> = Pick<T, "name">;
 export type SerializedDomainEvent = {
   eventId: string;
   eventName: string;
-  occurredOn: string; // ISO: Redis guarda JSON, no Date
+  occurredOn: string;
   attributes: DomainEventAttributes;
 };
 
@@ -49,11 +49,6 @@ export abstract class DomainEventSubscriber<T extends DomainEvent> {
 
 export abstract class EventStore {
   abstract append(events: DomainEvent[]): Promise<void>;
-  /**
-   * Entrega hasta `batch` eventos pendientes a `handler`. Solo se confirman
-   * (y dejan de estar pendientes) si `handler` resuelve; si lanza, se vuelven
-   * a entregar más adelante (at-least-once). Devuelve cuántos eventos se entregaron.
-   */
   abstract consume(
     batch: number,
     handler: (events: DomainEvent[]) => Promise<void>,
