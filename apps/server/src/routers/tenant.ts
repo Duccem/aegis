@@ -3,16 +3,18 @@ import {
   permissionsMiddleware,
 } from "@/contexts/shared/infrastructure/auth-middleware";
 import {
-  validate,
+  validateSchema,
   withSchema,
 } from "@/contexts/shared/infrastructure/schema-middleware";
 import { container } from "@/services";
 import { Router } from "express";
 import z from "zod";
-import { RegisterTenant } from "../application/use-cases/register-tenant";
+import { RegisterTenant } from "../contexts/tenant/application/use-cases/register-tenant";
 import { ExpressResponseBuilder } from "@/contexts/shared/infrastructure/express-response-builder";
 
 export const tenantRouter = Router();
+
+const registerTenant = container.get(RegisterTenant);
 
 const createTenantSchema = z.object({
   body: z.object({
@@ -23,13 +25,11 @@ const createTenantSchema = z.object({
   }),
 });
 
-const registerTenant = container.get(RegisterTenant);
-
 tenantRouter.post(
   "/tenant",
   authMiddleware,
   permissionsMiddleware({ tenant: ["create"] }),
-  validate(createTenantSchema),
+  validateSchema(createTenantSchema),
   withSchema(createTenantSchema, async (req, res) => {
     const body = req.body;
     const user = req.session?.user!;
