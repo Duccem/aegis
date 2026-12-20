@@ -2,7 +2,9 @@ import { type Response } from "express";
 import type { DomainError } from "@aegis/domain/error";
 export class ExpressResponseBuilder {
   static domainError(res: Response, error: DomainError, code: number) {
-    return res.status(code).json({ error: error.toPrimitives() });
+    return res
+      .status(code)
+      .json({ error: error.toPrimitives(), message: error.message });
   }
 
   static internalServerError(res: Response) {

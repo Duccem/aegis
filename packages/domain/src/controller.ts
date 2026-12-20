@@ -41,12 +41,18 @@ export abstract class ControllerResponse<T = unknown> {
   abstract toJSON(): JsonResponse<T>;
 }
 
+export abstract class Middleware {
+  abstract run(ctx: ControllerContext): Promise<ControllerContext>;
+}
+
 export abstract class Controller<
   B = unknown,
   P = Record<string, string>,
   Q = Record<string, string | string[] | undefined>,
   R = unknown,
 > {
+  protected middlewares: Middleware[] = [];
+
   abstract get name(): string;
   abstract get method(): ControllerMethods;
   abstract get path(): ControllerPath;

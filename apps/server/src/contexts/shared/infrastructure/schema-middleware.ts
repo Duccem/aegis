@@ -43,7 +43,7 @@ export type ValidatedRequest<T extends RequestSchema> = Omit<
 };
 
 // Para el middleware en Express, el 4.º genérico debe ser compatible con ParsedQs
-export function validate<T extends RequestSchema>(
+export function validateSchema<T extends RequestSchema>(
   schema: T,
 ): RequestHandler<Record<string, string>, unknown, InferBody<T>, ParsedQs> {
   return (req, res, next) => {
