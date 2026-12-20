@@ -16,7 +16,8 @@
     "nlike",
     "noeviction",
     "pgadmin",
-    "redis"
+    "redis",
+    "redisinsight"
   ]
 }
 
