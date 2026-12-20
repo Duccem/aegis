@@ -1,33 +1,58 @@
-import { toNodeHandler } from "better-auth/node";
-import cors from "cors";
-import express from "express";
+import type { Server } from "http";
+import type { Worker } from "bullmq";
+import { createAppRuntime } from "./runtime";
 
-import { ENV } from "./env.server";
-import { auth } from "./config/services";
-import { errorHandler } from "./contexts/shared/infrastructure/error-catch";
+const role = process.env.ROLE ?? "all"; // 'api' | 'worker' | 'schedules' | 'all'
+const port = Number(process.env.PORT ?? 3000);
+const connection = {
+  host: process.env.REDIS_HOST ?? "127.0.0.1",
+  port: Number(process.env.REDIS_PORT ?? 6379),
+  maxRetriesPerRequest: null,
+};
 
-const app = express();
+async function main() {
+  const runtime = createAppRuntime(connection);
+  let server: Server | undefined;
+  let workers: Worker[] = [];
 
-app.use(
-  cors({
-    origin: ENV.CORS_ORIGIN,
-    methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
-  }),
-);
+  if (role === "schedules") {
+    await runtime.registerSchedules();
+    await runtime.close();
+    process.exit(0);
+  }
 
-app.all("/api/auth{/*path}", toNodeHandler(auth));
+  if (role === "api" || role === "all") {
+    server = runtime.http.listen(port, () => {
+      console.log(`HTTP listening on :${port}`);
+    });
+  }
 
-app.use(express.json());
+  if (role === "worker" || role === "all") {
+    // En 'all' (desarrollo local) conviene sincronizar schedules al arrancar
+    if (role === "all") {
+      await runtime.registerSchedules();
+    }
+    workers = runtime.startWorkers();
+    console.log(`Workers started (${workers.length})`);
+  }
 
-app.get("/", (_req, res) => {
-  res.status(200).send("OK");
-});
+  const shutdown = async (signal: string) => {
+    console.log(`Received ${signal}, shutting down...`);
+    if (server) {
+      await new Promise<void>((resolve, reject) =>
+        server!.close((err) => (err ? reject(err) : resolve())),
+      );
+    }
+    await runtime.close(workers);
+    process.exit(0);
+  };
 
-app.use(errorHandler);
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+  process.on("SIGINT", () => void shutdown("SIGINT"));
+}
 
-app.listen(3000, () => {
-  console.log("Server is running on http://localhost:3000");
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
 });
 
