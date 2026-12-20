@@ -1,4 +1,4 @@
-import { auth } from "@/services";
+import { auth } from "@/config/services";
 import type { BetterOrganization, BetterSession } from "@aegis/auth";
 import { fromNodeHeaders } from "better-auth/node";
 import type { NextFunction, Request, Response } from "express";
@@ -106,3 +106,4 @@ export function permissionsMiddleware(permissions: Record<string, string[]>) {
     }
   };
 }
+

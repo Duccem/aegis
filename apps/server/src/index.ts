@@ -3,7 +3,7 @@ import cors from "cors";
 import express from "express";
 
 import { ENV } from "./env.server";
-import { auth } from "./services";
+import { auth } from "./config/services";
 import { errorHandler } from "./contexts/shared/infrastructure/error-catch";
 
 const app = express();

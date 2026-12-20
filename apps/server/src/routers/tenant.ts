@@ -6,7 +6,7 @@ import {
   validateSchema,
   withSchema,
 } from "@/contexts/shared/infrastructure/schema-middleware";
-import { container } from "@/services";
+import { container } from "@/config/services";
 import { Router } from "express";
 import z from "zod";
 import { RegisterTenant } from "../contexts/tenant/application/use-cases/register-tenant";
