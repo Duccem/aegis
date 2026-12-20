@@ -3,6 +3,7 @@ import type { InstanceDependencies, ServicesDependencies } from "./types";
 
 export class ServiceContainer {
   private builder: ContainerBuilder;
+  private container?: Container;
 
   constructor() {
     this.builder = new ContainerBuilder();
@@ -28,5 +29,13 @@ export class ServiceContainer {
 
   public build(): Container {
     return this.builder.build();
+  }
+
+  public getContainer() {
+    if (!this.container) {
+      return this.build();
+    }
+
+    return this.container;
   }
 }

@@ -12,6 +12,7 @@
     "auth:generate": "varlock run -- pnpm dlx auth@latest generate --config src/config/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
   },
   "dependencies": {
+    "@aegis/aegis": "workspace:*",
     "@aegis/auth": "workspace:*",
     "@aegis/db": "workspace:*",
     "@aegis/di": "workspace:*",

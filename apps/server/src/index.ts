@@ -1,17 +1,12 @@
 import type { Server } from "http";
 import type { Worker } from "bullmq";
 import { createAppRuntime } from "./runtime";
+import { ENV } from "./env";
 
-const role = process.env.ROLE ?? "all"; // 'api' | 'worker' | 'schedules' | 'all'
-const port = Number(process.env.PORT ?? 3000);
-const connection = {
-  host: process.env.REDIS_HOST ?? "127.0.0.1",
-  port: Number(process.env.REDIS_PORT ?? 6379),
-  maxRetriesPerRequest: null,
-};
-
+const role = ENV.ROLE ?? "all"; // 'api' | 'worker' | 'schedules' | 'all'
+const port = Number(ENV.PORT ?? 3000);
 async function main() {
-  const runtime = createAppRuntime(connection);
+  const runtime = createAppRuntime();
   let server: Server | undefined;
   let workers: Worker[] = [];
 

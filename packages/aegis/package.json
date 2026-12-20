@@ -13,7 +13,10 @@
     "@aegis/db": "workspace:*",
     "@aegis/di": "workspace:*",
     "@aegis/domain": "workspace:*",
-    "@aegis/jobs": "workspace:*"
+    "@aegis/jobs": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "ioredis": "^6.1.1",
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@aegis/config": "workspace:*",

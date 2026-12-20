@@ -104,7 +104,7 @@ export class EventRouter {
 }
 
 export class EventApp {
-  private readonly root = new EventRouter();
+  public readonly root = new EventRouter();
 
   constructor(
     private readonly queue: Queue<EventJobData>,
@@ -204,3 +204,4 @@ export class BullMqEventBus extends DomainEventBus {
     }
   }
 }
+

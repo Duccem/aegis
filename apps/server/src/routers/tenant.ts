@@ -1,20 +1,17 @@
+import { ExpressResponseBuilder } from "@/utils/express-response-builder";
 import {
   authMiddleware,
   permissionsMiddleware,
-} from "@/contexts/shared/infrastructure/auth-middleware";
-import {
-  validateSchema,
-  withSchema,
-} from "@/contexts/shared/infrastructure/schema-middleware";
-import { container } from "@/config/services";
+} from "@/middlewares/auth-middleware";
+import { validateSchema, withSchema } from "@/middlewares/schema-middleware";
 import { Router } from "express";
 import z from "zod";
-import { RegisterTenant } from "../contexts/tenant/application/use-cases/register-tenant";
-import { ExpressResponseBuilder } from "@/contexts/shared/infrastructure/express-response-builder";
-
-export const tenantRouter = Router();
+import { container } from "@/config/container";
+import { RegisterTenant } from "@aegis/aegis/tenant/application/use-cases/register-tenant";
 
 const registerTenant = container.get(RegisterTenant);
+
+export const tenantRouter = Router();
 
 const createTenantSchema = z.object({
   body: z.object({
@@ -33,10 +30,11 @@ tenantRouter.post(
   withSchema(createTenantSchema, async (req, res) => {
     const body = req.body;
     const user = req.session?.user!;
-    const organization = req.organization!;
+    const orgId = req.organization?.id!;
+
     const response = await registerTenant.register(
       body.tenantId,
-      organization.id,
+      orgId,
       user.id,
       body.displayName,
       body.primaryDomain,
@@ -44,7 +42,7 @@ tenantRouter.post(
     );
 
     return response.match(
-      (data) => ExpressResponseBuilder.json(res, { url: data }),
+      (url) => ExpressResponseBuilder.json(res, { url }),
       (error) => ExpressResponseBuilder.domainError(res, error, 400),
     );
   }),

@@ -4,10 +4,17 @@ import { ENV } from "./env.server";
 import { toNodeHandler } from "better-auth/node";
 import { Queue, type Worker } from "bullmq";
 import cors from "cors";
-import { EventApp, type EventJobData } from "@aegis/jobs/bullmq-event-app";
+import {
+  BullMqEventBus,
+  EventApp,
+  type EventJobData,
+} from "@aegis/jobs/bullmq-event-app";
 import { CronApp } from "@aegis/jobs/bullmq-cron-app";
-import { auth } from "./config/services";
-import { errorHandler } from "./contexts/shared/infrastructure/error-catch";
+import { auth, container } from "./config/services";
+import { errorHandlerMiddleware } from "./middlewares/error-catch";
+import { DomainEventBus } from "@aegis/domain/event";
+import { initializeContainer } from "./config/container";
+import { registerRoutes } from "./routers";
 
 export interface AppRuntime {
   http: Express;
@@ -18,10 +25,15 @@ export interface AppRuntime {
   close: (workers?: Worker[]) => Promise<void>;
 }
 
-export function createAppRuntime(
-  connection: Queue["opts"]["connection"],
-): AppRuntime {
+const queueConnection = {
+  host: ENV.REDIS_HOST,
+  port: ENV.REDIS_PORT,
+  maxRetriesPerRequest: null,
+};
+
+export function createAppRuntime(): AppRuntime {
   // 1. HTTP (Express)
+
   const http = express();
   http.use(
     cors({
@@ -34,18 +46,27 @@ export function createAppRuntime(
   http.all("/api/auth{/*path}", toNodeHandler(auth));
   http.use(express.json());
   http.get("/health", (_req, res) => res.status(200).json({ status: "up" }));
-  http.use(errorHandler);
 
-  // 2. Colas
-  const cronQueue = new Queue("cron-jobs", { connection });
-  const eventQueue = new Queue<EventJobData>("domain-events", { connection });
+  const cronQueue = new Queue("cron-jobs", {
+    connection: queueConnection,
+  });
+  const cronApp = new CronApp(cronQueue, queueConnection);
+  const eventQueue = new Queue<EventJobData>("domain-events", {
+    connection: queueConnection,
+  });
+  const eventApp = new EventApp(eventQueue, queueConnection);
 
-  // 3. CronApp
-  const cronApp = new CronApp(cronQueue, connection);
+  container.initialize([
+    {
+      identifier: DomainEventBus,
+      instanceable: new BullMqEventBus(eventQueue, eventApp.root),
+    },
+  ]);
+  initializeContainer();
 
-  // 4. EventApp + Bus
-  const eventApp = new EventApp(eventQueue, connection);
+  registerRoutes(http);
 
+  http.use(errorHandlerMiddleware);
   return {
     http,
     cronQueue,
