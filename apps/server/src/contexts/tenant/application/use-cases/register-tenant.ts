@@ -21,7 +21,7 @@ export class RegisterTenant {
     displayName: string,
     primaryDomain: string,
     verifiedDomains: string[],
-  ) {
+  ): Promise<Result<string, TenantAlreadyExists>> {
     const existing = await this.repository.findByExternalId(
       TenantExternalId.fromString(tenantId),
     );
