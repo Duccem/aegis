@@ -7,7 +7,7 @@ export type InstanceDependencies = {
 
 export type ServicesDependencies = {
   identifier: Identifier<unknown>;
-  instanceable: Newable<unknown>;
+  instanceable: Newable<unknown> | Instance<unknown>;
 };
 
 export type UseCaseDependencies = {

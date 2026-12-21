@@ -11,7 +11,6 @@ export class RegisterTenant {
     private readonly connectors: RegisteredConnectors,
     private readonly uuid: UUID,
     private readonly clock: Clock,
-    private readonly provider: MailProviders,
   ) {}
 
   async register(
@@ -21,6 +20,7 @@ export class RegisterTenant {
     displayName: string,
     primaryDomain: string,
     verifiedDomains: string[],
+    provider: MailProviders,
   ): Promise<Result<string, TenantAlreadyExists>> {
     const existing = await this.repository.findByExternalId(
       TenantExternalId.fromString(tenantId),
@@ -30,15 +30,14 @@ export class RegisterTenant {
       return Result.failure(new TenantAlreadyExists(tenantId));
     }
 
-    const url = await this.connectors[this.provider].connect(
-      organizationId,
-      tenantId,
-    );
+    const url = await this.connectors
+      .getConnector(provider)
+      .connect(organizationId, tenantId);
 
     const tenant = Tenant.create(
       this.uuid.generate(),
       organizationId,
-      this.provider,
+      provider,
       tenantId,
       displayName,
       primaryDomain,

@@ -2,11 +2,15 @@ import crypto from "node:crypto";
 import { ProviderConnector } from "../domain/provider-connector";
 import type Redis from "ioredis";
 
+export type MicrosoftConnectionOptions = {
+  client_id: string;
+  consent_redirect: string;
+};
+
 export class MicrosoftConnector extends ProviderConnector {
   constructor(
     private readonly redis: Redis,
-    private readonly ms_client_id: string,
-    private readonly ms_consent_redirect: string,
+    private readonly options: MicrosoftConnectionOptions,
   ) {
     super();
   }
@@ -20,9 +24,9 @@ export class MicrosoftConnector extends ProviderConnector {
     const url = new URL(
       "https://login.microsoftonline.com/organizations/v2.0/adminconsent",
     );
-    url.searchParams.set("client_id", this.ms_client_id);
+    url.searchParams.set("client_id", this.options.client_id);
     url.searchParams.set("scope", "https://graph.microsoft.com/.default");
-    url.searchParams.set("redirect_uri", this.ms_consent_redirect);
+    url.searchParams.set("redirect_uri", this.options.consent_redirect);
     url.searchParams.set("state", key);
 
     return url.toString();

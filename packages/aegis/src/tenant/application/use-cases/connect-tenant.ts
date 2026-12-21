@@ -18,16 +18,18 @@ export class ConnectTenant {
     private readonly repository: TenantRepository,
     private readonly connectors: RegisteredConnectors,
     private readonly clock: Clock,
-    private readonly provider: MailProviders,
   ) {}
 
   async connect(
     key: string,
     tenantId: string,
+    provider: MailProviders,
   ): Promise<
     Result<void, NotConnectionAttemptActive | InvalidTenantId | TenantNotFound>
   > {
-    const savedTenantId = await this.connectors[this.provider].verifyState(key);
+    const savedTenantId = await this.connectors
+      .getConnector(provider)
+      .verifyState(key);
 
     if (!savedTenantId) {
       return Result.failure(new NotConnectionAttemptActive());

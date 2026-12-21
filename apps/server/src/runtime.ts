@@ -13,7 +13,11 @@ import { CronApp } from "@aegis/jobs/bullmq-cron-app";
 import { auth, container } from "./config/services";
 import { errorHandlerMiddleware } from "./middlewares/error-catch";
 import { DomainEventBus } from "@aegis/domain/event";
-import { initializeContainer } from "./config/container";
+import {
+  initializeContainer,
+  registerPorts,
+  registerUseCases,
+} from "./config/container";
 import { registerRoutes } from "./routers";
 
 export interface AppRuntime {
@@ -56,13 +60,13 @@ export function createAppRuntime(): AppRuntime {
   });
   const eventApp = new EventApp(eventQueue, queueConnection);
 
-  container.initialize([
-    {
-      identifier: DomainEventBus,
-      instanceable: new BullMqEventBus(eventQueue, eventApp.root),
-    },
-  ]);
+  container
+    .getBuilder()
+    .register(DomainEventBus)
+    .useInstance(new BullMqEventBus(eventQueue, eventApp.root));
   initializeContainer();
+  registerPorts();
+  registerUseCases();
 
   registerRoutes(http);
 

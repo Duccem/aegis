@@ -5,5 +5,22 @@ export abstract class ProviderConnector {
   abstract verifyState(key: string): Promise<string | null>;
 }
 
-export type RegisteredConnectors = Record<MailProviders, ProviderConnector>;
+export class RegisteredConnectors {
+  constructor(
+    private readonly connectors: Record<
+      MailProviders,
+      ProviderConnector | undefined
+    >,
+  ) {}
+
+  getConnector(provider: MailProviders): ProviderConnector {
+    const connector = this.connectors[provider];
+
+    if (!connector) {
+      throw new Error("Not connector for that provider");
+    }
+
+    return connector;
+  }
+}
 

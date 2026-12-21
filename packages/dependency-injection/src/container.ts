@@ -1,5 +1,11 @@
-import { ContainerBuilder, type Container, type Newable } from "diod";
-import type { InstanceDependencies, ServicesDependencies } from "./types";
+import {
+  ContainerBuilder,
+  type Container,
+  type DependencyIdentifiers,
+  type Identifier,
+  type Instance,
+  type Newable,
+} from "diod";
 
 export class ServiceContainer {
   private builder: ContainerBuilder;
@@ -9,26 +15,27 @@ export class ServiceContainer {
     this.builder = new ContainerBuilder();
   }
 
-  public initialize(initials: InstanceDependencies[]): void {
-    for (const initial of initials) {
-      this.builder
-        .register(initial.identifier)
-        .useInstance(initial.instanceable);
-    }
-  }
-
-  public registerAdapter(adapters: ServicesDependencies[]): void {
-    for (const adapter of adapters) {
-      this.builder.register(adapter.identifier).use(adapter.instanceable);
-    }
-  }
-
-  public registerUseCase<T>(useCase: Newable<T>): void {
-    this.builder.registerAndUse(useCase);
+  public getBuilder(): ContainerBuilder {
+    return this.builder;
   }
 
   public build(): Container {
     return this.builder.build();
+  }
+
+  public registerUseCase<T, N extends Newable<T> = Newable<T>>(
+    useCase: N,
+    dependencies: DependencyIdentifiers<ConstructorParameters<N>>,
+  ) {
+    this.builder.registerAndUse(useCase).withDependencies(dependencies);
+  }
+
+  public registerAdapter<T>(identifier: Identifier<T>, instanceable: Newable<T>) {
+    this.builder.register(identifier).use(instanceable);
+  }
+
+  public registerInstance<T>(identifier: Identifier<T>, instance: Instance<T>) {
+    this.builder.register(identifier).useInstance(instance);
   }
 
   public getContainer() {

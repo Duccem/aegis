@@ -6,10 +6,8 @@ import {
 import { validateSchema, withSchema } from "@/middlewares/schema-middleware";
 import { Router } from "express";
 import z from "zod";
-import { container } from "@/config/container";
+import { container } from "@/config/services";
 import { RegisterTenant } from "@aegis/aegis/tenant/application/use-cases/register-tenant";
-
-const registerTenant = container.get(RegisterTenant);
 
 export const tenantRouter = Router();
 
@@ -28,6 +26,7 @@ tenantRouter.post(
   permissionsMiddleware({ tenant: ["create"] }),
   validateSchema(createTenantSchema),
   withSchema(createTenantSchema, async (req, res) => {
+    const registerTenant = container.getContainer().get(RegisterTenant);
     const body = req.body;
     const user = req.session?.user!;
     const orgId = req.organization?.id!;

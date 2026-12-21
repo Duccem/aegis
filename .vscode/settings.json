@@ -18,6 +18,7 @@
     "pgadmin",
     "redis",
     "redisinsight"
-  ]
+  ],
+  "prettier.printWidth": 120
 }
 
