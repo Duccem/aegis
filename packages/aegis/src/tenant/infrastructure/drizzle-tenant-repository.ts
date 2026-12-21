@@ -11,11 +11,15 @@ import { mailTenants } from "@aegis/db/schema/mail-tenants";
 import type { Criteria, Pagination } from "@aegis/domain/criteria";
 import type { Collection } from "@aegis/domain/repository";
 import { count, eq } from "drizzle-orm";
+import type { Database } from "@aegis/db";
 
-export class DrizzleTenantRepository
-  extends DrizzleRepository
-  implements TenantRepository
-{
+export class DrizzleTenantRepository extends DrizzleRepository implements TenantRepository {
+  protected get database(): Database {
+    if (!this.client) {
+      throw new Error("No transaction client available");
+    }
+    return this.client as Database;
+  }
   async save(tenant: Tenant): Promise<void> {
     const { mailboxes: _, ...data } = TenantMapper.toPrimitives(tenant);
 
@@ -41,10 +45,7 @@ export class DrizzleTenantRepository
       });
   }
 
-  async findByExternalId(
-    externalId: TenantExternalId,
-    _: Criteria,
-  ): Promise<Tenant | null> {
+  async findByExternalId(externalId: TenantExternalId, _: Criteria): Promise<Tenant | null> {
     const data = await this.database.query.mailTenants.findFirst({
       where: {
         externalTenantId: externalId.value,
@@ -61,10 +62,7 @@ export class DrizzleTenantRepository
     return TenantMapper.fromPrimitives(data as unknown as TenantPrimitives);
   }
 
-  async listByOrganization(
-    orgId: TenantOrganizationId,
-    pag: Pagination,
-  ): Promise<Collection<Tenant>> {
+  async listByOrganization(orgId: TenantOrganizationId, pag: Pagination): Promise<Collection<Tenant>> {
     const pagination = pag.toObject();
     const [data, total] = await Promise.all([
       this.database.query.mailTenants.findMany({
@@ -79,9 +77,7 @@ export class DrizzleTenantRepository
     ]);
 
     return {
-      data: data.map((tenant) =>
-        TenantMapper.fromPrimitives(tenant as unknown as TenantPrimitives),
-      ),
+      data: data.map((tenant) => TenantMapper.fromPrimitives(tenant as unknown as TenantPrimitives)),
       total: total.at(0)?.count ?? 0,
     };
   }
