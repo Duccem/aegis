@@ -6,7 +6,9 @@ import {
   StringValueObject,
   ValueObject,
 } from "@aegis/domain/value-object";
-import { Mailbox, MailboxMapper, type MailboxPrimitives } from "./mailbox";
+import { Mailbox, MailboxMapper, MailboxStatuses, type MailboxPrimitives } from "./mailbox";
+import { TenantConnectedEvent } from "./tenant-connected-event";
+import { MailboxCreatedEvent } from "./mailbox-created-event";
 
 export enum MailProviders {
   microsoft = "microsoft",
@@ -74,10 +76,7 @@ export class TenantVerifiedDomains extends ValueObject<Array<string>> {
   }
 
   validate(value: string[]): void {
-    if (!value)
-      throw new InvalidValueObjectError(
-        "Verified domains must be an array of strings",
-      );
+    if (!value) throw new InvalidValueObjectError("Verified domains must be an array of strings");
   }
 
   toString(): string {
@@ -197,6 +196,41 @@ export class Tenant extends AggregateRoot {
       null,
     );
   }
+
+  connect(now: Date) {
+    this.connectedAt = TenantConnectedAt.fromDate(now);
+    this.record(new TenantConnectedEvent(this.id.value, this.externalTenantId.value));
+  }
+
+  addMailbox(
+    id: string,
+    externalUserId: string,
+    email: string,
+    displayName: string,
+    jobTitle: string,
+    department: string,
+    status: MailboxStatuses,
+    now: Date,
+  ) {
+    if (!this.mailboxes) {
+      this.mailboxes = [];
+    }
+    const mailbox = Mailbox.create(
+      id,
+      this.id.value,
+      externalUserId,
+      email,
+      displayName,
+      jobTitle,
+      department,
+      false,
+      status,
+      now,
+    );
+    this.mailboxes.push(mailbox);
+
+    this.record(new MailboxCreatedEvent(mailbox.id.value, undefined, now));
+  }
 }
 
 export class TenantMapper {
@@ -211,26 +245,14 @@ export class TenantMapper {
       TenantVerifiedDomains.fromArray(primitives.verifiedDomains),
       TenantStatus.fromValue(primitives.status),
       TenantConnectedByUserId.fromString(primitives.connectedByUserId),
-      primitives.connectedAt
-        ? TenantConnectedAt.fromDate(primitives.connectedAt)
-        : null,
-      primitives.disconnectedAt
-        ? TenantDisconnectedAt.fromDate(primitives.disconnectedAt)
-        : null,
-      primitives.lastError
-        ? TenantLastError.fromString(primitives.lastError)
-        : null,
-      primitives.lastErrorAt
-        ? TenantLastErrorAt.fromDate(primitives.lastErrorAt)
-        : null,
+      primitives.connectedAt ? TenantConnectedAt.fromDate(primitives.connectedAt) : null,
+      primitives.disconnectedAt ? TenantDisconnectedAt.fromDate(primitives.disconnectedAt) : null,
+      primitives.lastError ? TenantLastError.fromString(primitives.lastError) : null,
+      primitives.lastErrorAt ? TenantLastErrorAt.fromDate(primitives.lastErrorAt) : null,
       TenantSetting.fromValue(primitives.settings),
       TenantCreatedAt.fromDate(primitives.createdAt),
       TenantUpdatedAt.fromDate(primitives.updatedAt),
-      primitives.mailboxes
-        ? primitives.mailboxes.map((mailbox) =>
-            MailboxMapper.fromPrimitives(mailbox),
-          )
-        : null,
+      primitives.mailboxes ? primitives.mailboxes.map((mailbox) => MailboxMapper.fromPrimitives(mailbox)) : null,
     );
   }
 
@@ -246,17 +268,13 @@ export class TenantMapper {
       status: tenant.status.value,
       connectedByUserId: tenant.connectedByUserId.value,
       connectedAt: tenant.connectedAt ? tenant.connectedAt.value : null,
-      disconnectedAt: tenant.disconnectedAt
-        ? tenant.disconnectedAt.value
-        : null,
+      disconnectedAt: tenant.disconnectedAt ? tenant.disconnectedAt.value : null,
       lastError: tenant.lastError ? tenant.lastError.value : null,
       lastErrorAt: tenant.lastErrorAt ? tenant.lastErrorAt.value : null,
       settings: tenant.settings.value,
       createdAt: tenant.createdAt.value,
       updatedAt: tenant.updatedAt.value,
-      mailboxes: tenant.mailboxes
-        ? tenant.mailboxes.map((mailbox) => MailboxMapper.toPrimitives(mailbox))
-        : null,
+      mailboxes: tenant.mailboxes ? tenant.mailboxes.map((mailbox) => MailboxMapper.toPrimitives(mailbox)) : null,
     };
   }
 }

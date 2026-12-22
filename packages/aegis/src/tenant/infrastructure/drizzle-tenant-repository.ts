@@ -7,7 +7,7 @@ import {
   type Tenant,
   type TenantPrimitives,
 } from "../domain/tenant";
-import { mailTenants } from "@aegis/db/schema/mail-tenants";
+import { mailboxes, mailTenants } from "@aegis/db/schema/mail-tenants";
 import type { Criteria, Pagination } from "@aegis/domain/criteria";
 import type { Collection } from "@aegis/domain/repository";
 import { count, eq } from "drizzle-orm";
@@ -21,7 +21,7 @@ export class DrizzleTenantRepository extends DrizzleRepository implements Tenant
     return this.client as Database;
   }
   async save(tenant: Tenant): Promise<void> {
-    const { mailboxes: _, ...data } = TenantMapper.toPrimitives(tenant);
+    const { mailboxes: tenantMailboxes, ...data } = TenantMapper.toPrimitives(tenant);
 
     await this.database
       .insert(mailTenants)
@@ -43,6 +43,26 @@ export class DrizzleTenantRepository extends DrizzleRepository implements Tenant
           verifiedDomains: data.verifiedDomains,
         },
       });
+
+    if (tenantMailboxes) {
+      const saveMailboxes = [];
+
+      for (const mailbox of tenantMailboxes) {
+        const saving = this.database
+          .insert(mailboxes)
+          .values(mailbox)
+          .onConflictDoUpdate({
+            target: [mailboxes.id],
+            set: {
+              status: mailbox.status,
+              updatedAt: mailbox.updatedAt,
+            },
+          });
+        saveMailboxes.push(saving);
+      }
+
+      await Promise.all(saveMailboxes);
+    }
   }
 
   async findByExternalId(externalId: TenantExternalId, _: Criteria): Promise<Tenant | null> {

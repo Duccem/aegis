@@ -1,14 +1,21 @@
 import { ConfidentialClientApplication } from "@azure/msal-node";
+import { ProviderClient, type MailboxResponse } from "../../domain/provider-connector";
 
 export type MicrosoftClientOptions = {
   client_id: string;
   client_secret: string;
 };
 
-export class MicrosoftClientGraph {
+export type MicrosoftUsersResponse = {
+  value: MailboxResponse[];
+};
+
+export class MicrosoftProviderClient extends ProviderClient {
   private clients = new Map<string, ConfidentialClientApplication>();
 
-  constructor(private readonly options: MicrosoftClientOptions) {}
+  constructor(private readonly options: MicrosoftClientOptions) {
+    super();
+  }
 
   private getClient(tenantId: string) {
     let client = this.clients.get(tenantId);
@@ -50,6 +57,14 @@ export class MicrosoftClientGraph {
 
     if (!res.ok) throw new Error(`Graph ${res.status}: ${await res.text()}`);
     return res.json() as Promise<T>;
+  }
+
+  async listMailboxes(tenantId: string): Promise<MailboxResponse[]> {
+    const res = await this.graph<MicrosoftUsersResponse>(
+      tenantId,
+      "/users?$select=id,mail,displayName,jobTitle,department",
+    );
+    return res.value;
   }
 }
 

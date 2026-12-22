@@ -6,12 +6,7 @@ export abstract class ProviderConnector {
 }
 
 export class RegisteredConnectors {
-  constructor(
-    private readonly connectors: Record<
-      MailProviders,
-      ProviderConnector | undefined
-    >,
-  ) {}
+  constructor(private readonly connectors: Record<MailProviders, ProviderConnector | undefined>) {}
 
   getConnector(provider: MailProviders): ProviderConnector {
     const connector = this.connectors[provider];
@@ -22,5 +17,17 @@ export class RegisteredConnectors {
 
     return connector;
   }
+}
+
+export type MailboxResponse = {
+  id: string;
+  mail: string;
+  displayName: string;
+  jobTitle: string;
+  department: string;
+};
+
+export abstract class ProviderClient {
+  abstract listMailboxes(tenantId: string): Promise<MailboxResponse[]>;
 }
 

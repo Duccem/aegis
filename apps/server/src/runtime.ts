@@ -4,21 +4,14 @@ import { ENV } from "./env.server";
 import { toNodeHandler } from "better-auth/node";
 import { Queue, type Worker } from "bullmq";
 import cors from "cors";
-import {
-  BullMqEventBus,
-  EventApp,
-  type EventJobData,
-} from "@aegis/jobs/bullmq-event-app";
+import { BullMqEventBus, EventApp, type EventJobData } from "@aegis/jobs/bullmq-event-app";
 import { CronApp } from "@aegis/jobs/bullmq-cron-app";
 import { auth, container } from "./config/services";
 import { errorHandlerMiddleware } from "./middlewares/error-catch";
 import { DomainEventBus } from "@aegis/domain/event";
-import {
-  initializeContainer,
-  registerPorts,
-  registerUseCases,
-} from "./config/container";
+import { initializeContainer, registerPorts, registerUseCases } from "./config/container";
 import { registerRoutes } from "./routers";
+import { registerSubscribers } from "./subscribers";
 
 export interface AppRuntime {
   http: Express;
@@ -36,8 +29,6 @@ const queueConnection = {
 };
 
 export function createAppRuntime(): AppRuntime {
-  // 1. HTTP (Express)
-
   const http = express();
   http.use(
     cors({
@@ -60,17 +51,16 @@ export function createAppRuntime(): AppRuntime {
   });
   const eventApp = new EventApp(eventQueue, queueConnection);
 
-  container
-    .getBuilder()
-    .register(DomainEventBus)
-    .useInstance(new BullMqEventBus(eventQueue, eventApp.root));
+  container.registerInstance(DomainEventBus, new BullMqEventBus(eventQueue, eventApp.root));
   initializeContainer();
   registerPorts();
   registerUseCases();
 
   registerRoutes(http);
+  registerSubscribers(eventApp);
 
   http.use(errorHandlerMiddleware);
+
   return {
     http,
     cronQueue,
