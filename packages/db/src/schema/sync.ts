@@ -1,14 +1,5 @@
 import { sql } from "drizzle-orm";
-import {
-  index,
-  integer,
-  jsonb,
-  pgTable,
-  primaryKey,
-  text,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { timestamps, ts } from "./columns";
 import { lifecycleEventType, subscriptionStatus } from "./enums";
@@ -46,9 +37,7 @@ export const providerSubscriptions = pgTable(
     ...timestamps,
   },
   (t) => [
-    uniqueIndex("provider_subscriptions_external_uq").on(
-      t.externalSubscriptionId,
-    ),
+    uniqueIndex("provider_subscriptions_external_uq").on(t.externalSubscriptionId),
     index("provider_subscriptions_mailbox_idx").on(t.mailboxId),
     // El cron de renovación consulta solo las activas, ordenadas por vencimiento
     index("provider_subscriptions_due_idx")
@@ -69,33 +58,23 @@ export const subscriptionEvents = pgTable(
     details: jsonb("details").$type<Record<string, unknown>>(),
     occurredAt: ts("occurred_at").notNull().defaultNow(),
   },
-  (t) => [
-    index("subscription_events_sub_time_idx").on(
-      t.subscriptionId,
-      t.occurredAt,
-    ),
-  ],
+  (t) => [index("subscription_events_sub_time_idx").on(t.subscriptionId, t.occurredAt)],
 );
 
 /**
  * Cursor de sincronización incremental por buzón y carpeta.
  * Microsoft: deltaLink (la delta de mensajes es por carpeta). Google: historyId (folder = "*").
  */
-export const mailboxSyncCursors = pgTable(
-  "mailbox_sync_cursors",
-  {
-    mailboxId: uuid("mailbox_id")
-      .notNull()
-      .references(() => mailboxes.id, { onDelete: "cascade" }),
-    folder: text("folder").notNull(), // "inbox", "junkemail", "*"
-    cursor: text("cursor"),
-    lastSyncedAt: ts("last_synced_at"),
-    /** Correos encontrados por delta que no llegaron por webhook: si sube, los webhooks están fallando. */
-    lastSyncRecoveredCount: integer("last_sync_recovered_count")
-      .notNull()
-      .default(0),
-    ...timestamps,
-  },
-  (t) => [primaryKey({ columns: [t.mailboxId, t.folder] })],
-);
+export const mailboxSyncCursors = pgTable("mailbox_sync_cursors", {
+  id: uuid("id").primaryKey().$defaultFn(v7),
+  mailboxId: uuid("mailbox_id")
+    .notNull()
+    .references(() => mailboxes.id, { onDelete: "cascade" }),
+  folder: text("folder").notNull(), // "inbox", "junkemail", "*"
+  cursor: text("cursor"),
+  lastSyncedAt: ts("last_synced_at"),
+  /** Correos encontrados por delta que no llegaron por webhook: si sube, los webhooks están fallando. */
+  lastSyncRecoveredCount: integer("last_sync_recovered_count").notNull().default(0),
+  ...timestamps,
+});
 
