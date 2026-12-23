@@ -1,20 +1,21 @@
-import type { PrimitiveTypes } from "./types";
+import type { PrimitiveTypes, Properties } from "./types";
 
 export type CriteriaGroupFilter = "not" | "and" | "or";
 
-export class Criteria {
+export class Criteria<TEntity = Record<string, unknown>> {
   constructor(
     public readonly filters: Filter[],
-    public readonly order: Order,
-    public readonly pagination: Pagination,
+    public readonly order?: Order,
+    public readonly pagination?: Pagination,
+    public readonly projection: Projection<TEntity> = Projection.all<TEntity>(),
     public readonly group: CriteriaGroupFilter = "and",
   ) {}
 
   toObject() {
     return {
       filters: this.filters.map((filter) => filter.toObject()),
-      order: this.order.toObject(),
-      pagination: this.pagination.toObject(),
+      order: this.order?.toObject(),
+      pagination: this.pagination?.toObject(),
       group: this.group,
     };
   }
@@ -23,6 +24,7 @@ export class Criteria {
     filters?: { attribute?: string; operator?: string; value?: any }[],
     order?: { order?: string; orderBy?: string },
     pag?: { limit?: number; offset?: number },
+    projection?: string[],
     group?: string,
   ): Criteria {
     return new Criteria(
@@ -33,26 +35,29 @@ export class Criteria {
         : [],
       order ? Order.fromValues(order.orderBy, order.order) : Order.default(),
       pag ? Pagination.fromValues(pag.limit, pag.offset) : Pagination.default(),
+      projection ? Projection.from(projection) : Projection.all(),
       group ? (group as CriteriaGroupFilter) : "and",
     );
   }
 }
 
-export type FilterOperator =
-  | "eq"
-  | "ne"
-  | "lt"
-  | "gt"
-  | "lte"
-  | "gte"
-  | "in"
-  | "nin"
-  | "like"
-  | "nlike";
+export enum Operators {
+  eq = "eq",
+  ne = "ne",
+  lt = "lt",
+  gt = "gt",
+  lte = "lte",
+  gte = "gte",
+  in = "in",
+  nin = "nin",
+  like = "like",
+  nlike = "nlike",
+}
+
 export class Filter {
   constructor(
     public readonly attribute: string,
-    public readonly operator: FilterOperator,
+    public readonly operator: Operators,
     public readonly value: PrimitiveTypes,
   ) {
     this.validate();
@@ -72,14 +77,10 @@ export class Filter {
     }
   }
 
-  static fromValues(
-    attribute?: string,
-    operator?: string,
-    value?: any,
-  ): Filter {
+  static fromValues(attribute?: string, operator?: string, value?: any): Filter {
     return new Filter(
       attribute ?? "",
-      (operator as FilterOperator) ?? "eq",
+      (operator as Operators) ?? "eq",
       (value as PrimitiveTypes) ?? undefined,
     );
   }
@@ -129,6 +130,26 @@ export class Order {
     return new Order("id", "asc");
   }
 }
+
+export class Projection<TEntity = Record<string, unknown>> {
+  constructor(public readonly fields: ReadonlyArray<keyof TEntity & string> = []) {}
+
+  isEmpty(): boolean {
+    return this.fields.length === 0;
+  }
+
+  static all<TEntity>(): Projection<TEntity> {
+    return new Projection<TEntity>([]);
+  }
+
+  static from<TEntity>(fields: ReadonlyArray<keyof TEntity & string>): Projection<TEntity> {
+    return new Projection<TEntity>(fields);
+  }
+}
+
+export type AttributeToColumnMap<TEntity> = Partial<
+  Record<keyof Properties<TEntity> | "id", string>
+>;
 
 export class AttributeInvalidError extends Error {
   constructor() {

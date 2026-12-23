@@ -8,10 +8,17 @@ import {
   type TenantPrimitives,
 } from "../domain/tenant";
 import { mailboxes, mailTenants } from "@aegis/db/schema/mail-tenants";
-import type { Criteria, Pagination } from "@aegis/domain/criteria";
+import type {
+  AttributeToColumnMap,
+  Criteria,
+  Pagination,
+  Projection,
+} from "@aegis/domain/criteria";
 import type { Collection } from "@aegis/domain/repository";
 import { count, eq } from "drizzle-orm";
 import type { Database } from "@aegis/db";
+import { DrizzleCriteriaConverter } from "@aegis/db/drizzle-criteria-converter";
+import type { Properties } from "@aegis/domain/types";
 
 export class DrizzleTenantRepository extends DrizzleRepository implements TenantRepository {
   protected get database(): Database {
@@ -82,7 +89,10 @@ export class DrizzleTenantRepository extends DrizzleRepository implements Tenant
     return TenantMapper.fromPrimitives(data as unknown as TenantPrimitives);
   }
 
-  async listByOrganization(orgId: TenantOrganizationId, pag: Pagination): Promise<Collection<Tenant>> {
+  async listByOrganization(
+    orgId: TenantOrganizationId,
+    pag: Pagination,
+  ): Promise<Collection<Tenant>> {
     const pagination = pag.toObject();
     const [data, total] = await Promise.all([
       this.database.query.mailTenants.findMany({
@@ -97,9 +107,55 @@ export class DrizzleTenantRepository extends DrizzleRepository implements Tenant
     ]);
 
     return {
-      data: data.map((tenant) => TenantMapper.fromPrimitives(tenant as unknown as TenantPrimitives)),
+      data: data.map((tenant) =>
+        TenantMapper.fromPrimitives(tenant as unknown as TenantPrimitives),
+      ),
       total: total.at(0)?.count ?? 0,
     };
+  }
+}
+
+export class DrizzleTenantCriteriaConverter extends DrizzleCriteriaConverter {
+  private static readonly columnMap: AttributeToColumnMap<Tenant> = {
+    id: "id",
+    connectedAt: "connectedAt",
+    connectedByUserId: "connectedByUserId",
+    createdAt: "createdAt",
+    disconnectedAt: "disconnectedAt",
+    displayName: "displayName",
+    externalTenantId: "externalTenantId",
+    lastError: "lastError",
+    lastErrorAt: "lastErrorAt",
+    organizationId: "organizationId",
+    primaryDomain: "primaryDomain",
+    provider: "provider",
+    settings: "settings",
+    status: "status",
+    updatedAt: "updatedAt",
+    verifiedDomains: "verifiedDomains",
+  };
+
+  toColumn(attribute: string): { [x: string]: boolean } {
+    const column = DrizzleTenantCriteriaConverter.columnMap[attribute as keyof Properties<Tenant>];
+    if (!column) {
+      throw new Error("Not know attribute of this entity");
+    }
+
+    return { [column]: true };
+  }
+
+  toSelectColumns(projection: Projection<Tenant>) {
+    const columns = {};
+    if (projection.isEmpty()) {
+      Object.values(DrizzleTenantCriteriaConverter.columnMap).forEach((field) => {
+        Object.assign(columns, this.toColumn(field));
+      });
+    } else {
+      projection.fields.forEach((field) => {
+        Object.assign(columns, this.toColumn(field));
+      });
+    }
+    return columns;
   }
 }
 

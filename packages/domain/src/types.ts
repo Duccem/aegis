@@ -4,9 +4,7 @@ export type Primitives<T> = {
 };
 type ValueObjectValue<T> = T extends PrimitiveTypes ? T : SimpleValueObject<T>;
 
-type SimpleValueObject<T> = T extends { value: infer U }
-  ? U
-  : ArrayValueObject<T>;
+type SimpleValueObject<T> = T extends { value: infer U } ? U : ArrayValueObject<T>;
 
 type ArrayValueObject<T> =
   T extends Array<{ value: infer U }>
@@ -25,13 +23,7 @@ type Methods<T> = {
 
 type MethodsAndProperties<T> = { [key in keyof T]: T[key] };
 
-type Properties<T> = Omit<MethodsAndProperties<T>, Methods<T>>;
+export type Properties<T> = Omit<MethodsAndProperties<T>, Methods<T>>;
 
-export type PrimitiveTypes =
-  | string
-  | number
-  | boolean
-  | Date
-  | undefined
-  | null;
+export type PrimitiveTypes = string | number | boolean | Date | undefined | null;
 
