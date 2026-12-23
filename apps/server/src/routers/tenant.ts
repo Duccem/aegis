@@ -1,13 +1,11 @@
 import { ExpressResponseBuilder } from "@/utils/express-response-builder";
-import {
-  authMiddleware,
-  permissionsMiddleware,
-} from "@/middlewares/auth-middleware";
+import { authMiddleware, permissionsMiddleware } from "@/middlewares/auth-middleware";
 import { validateSchema, withSchema } from "@/middlewares/schema-middleware";
 import { Router } from "express";
 import z from "zod";
 import { container } from "@/config/services";
 import { RegisterTenant } from "@aegis/aegis/tenant/application/use-cases/register-tenant";
+import type { MailProviders } from "@aegis/aegis/tenant/domain/tenant";
 
 export const tenantRouter = Router();
 
@@ -17,6 +15,7 @@ const createTenantSchema = z.object({
     displayName: z.string(),
     primaryDomain: z.string(),
     verifiedDomains: z.array(z.string()),
+    provider: z.string(),
   }),
 });
 
@@ -38,6 +37,7 @@ tenantRouter.post(
       body.displayName,
       body.primaryDomain,
       body.verifiedDomains,
+      body.provider as MailProviders,
     );
 
     return response.match(
