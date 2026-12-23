@@ -5,7 +5,7 @@ export type MailboxCreatedEventAttributes = {
 };
 
 export class MailboxCreatedEvent extends DomainEvent {
-  static EVENT_NAME = "mailbox.created";
+  static EVENT_NAME = "tenant.mailbox.created";
 
   constructor(
     private readonly mailboxId: string,
@@ -21,7 +21,11 @@ export class MailboxCreatedEvent extends DomainEvent {
     };
   }
 
-  static fromPrimitives(eventId: string, occurredOn: Date, attributes: DomainEventAttributes): MailboxCreatedEvent {
+  static fromPrimitives(
+    eventId: string,
+    occurredOn: Date,
+    attributes: DomainEventAttributes,
+  ): MailboxCreatedEvent {
     return new MailboxCreatedEvent(attributes.mailboxId as string, eventId, occurredOn);
   }
 }
