@@ -135,27 +135,12 @@ export class DrizzleTenantCriteriaConverter extends DrizzleCriteriaConverter {
     verifiedDomains: "verifiedDomains",
   };
 
-  toColumn(attribute: string): { [x: string]: boolean } {
-    const column = DrizzleTenantCriteriaConverter.columnMap[attribute as keyof Properties<Tenant>];
-    if (!column) {
-      throw new Error("Not know attribute of this entity");
-    }
-
-    return { [column]: true };
+  getColumn(attribute: string): string | undefined {
+    return DrizzleTenantCriteriaConverter.columnMap[attribute as keyof Properties<Tenant>];
   }
 
-  toSelectColumns(projection: Projection<Tenant>) {
-    const columns = {};
-    if (projection.isEmpty()) {
-      Object.values(DrizzleTenantCriteriaConverter.columnMap).forEach((field) => {
-        Object.assign(columns, this.toColumn(field));
-      });
-    } else {
-      projection.fields.forEach((field) => {
-        Object.assign(columns, this.toColumn(field));
-      });
-    }
-    return columns;
+  getColumns(): string[] {
+    return Object.values(DrizzleTenantCriteriaConverter.columnMap);
   }
 }
 

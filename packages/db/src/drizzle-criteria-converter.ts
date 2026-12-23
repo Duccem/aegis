@@ -1,8 +1,14 @@
-import { Criteria, Operators, type Filter } from "@aegis/domain/criteria";
+import {
+  Criteria,
+  Operators,
+  Projection,
+  type AttributeToColumnMap,
+  type Filter,
+} from "@aegis/domain/criteria";
 interface TransformerFunction<T, K> {
   (value: T): K;
 }
-export class DrizzleCriteriaConverter {
+export abstract class DrizzleCriteriaConverter {
   private filterOperators: Map<Operators, TransformerFunction<Filter, any>>;
 
   constructor() {
@@ -60,6 +66,31 @@ export class DrizzleCriteriaConverter {
     }
 
     return pagination.toObject();
+  }
+
+  abstract getColumn(attribute: string): string | undefined;
+  abstract getColumns(): string[];
+
+  protected toColumn(attribute: string): { [x: string]: boolean } {
+    const column = this.getColumn(attribute);
+
+    if (!column) throw new Error("Not know attribute of this entity");
+
+    return { [column]: true };
+  }
+
+  public toSelectColumns<T>(projection: Projection<T>) {
+    const columns = {};
+    if (projection.isEmpty()) {
+      this.getColumns().forEach((field) => {
+        Object.assign(columns, this.toColumn(field));
+      });
+    } else {
+      projection.fields.forEach((field) => {
+        Object.assign(columns, this.toColumn(field));
+      });
+    }
+    return columns;
   }
 
   private equal(filter: Filter) {
