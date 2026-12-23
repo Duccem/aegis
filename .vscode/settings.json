@@ -19,6 +19,6 @@
     "redis",
     "redisinsight"
   ],
-  "prettier.printWidth": 120
+  "prettier.printWidth": 100
 }
 
