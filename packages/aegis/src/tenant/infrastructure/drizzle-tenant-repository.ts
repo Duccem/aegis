@@ -8,25 +8,13 @@ import {
   type TenantPrimitives,
 } from "../domain/tenant";
 import { mailboxes, mailTenants } from "@aegis/db/schema/mail-tenants";
-import type {
-  AttributeToColumnMap,
-  Criteria,
-  Pagination,
-  Projection,
-} from "@aegis/domain/criteria";
+import type { AttributeToColumnMap, Criteria, Pagination } from "@aegis/domain/criteria";
 import type { Collection } from "@aegis/domain/repository";
 import { count, eq } from "drizzle-orm";
-import type { Database } from "@aegis/db";
 import { DrizzleCriteriaConverter } from "@aegis/db/drizzle-criteria-converter";
 import type { Properties } from "@aegis/domain/types";
 
 export class DrizzleTenantRepository extends DrizzleRepository implements TenantRepository {
-  protected get database(): Database {
-    if (!this.client) {
-      throw new Error("No transaction client available");
-    }
-    return this.client as Database;
-  }
   async save(tenant: Tenant): Promise<void> {
     const { mailboxes: tenantMailboxes, ...data } = TenantMapper.toPrimitives(tenant);
 

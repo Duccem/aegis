@@ -1,10 +1,4 @@
-import {
-  Criteria,
-  Operators,
-  Projection,
-  type AttributeToColumnMap,
-  type Filter,
-} from "@aegis/domain/criteria";
+import { Criteria, Operators, Projection, type Filter } from "@aegis/domain/criteria";
 interface TransformerFunction<T, K> {
   (value: T): K;
 }
@@ -47,7 +41,7 @@ export abstract class DrizzleCriteriaConverter {
     return returnWhere;
   }
 
-  public toOrder(criteria: Criteria) {
+  public toOrder(criteria: Criteria): { [x: string]: "asc" | "desc" } {
     const order = criteria.order;
     if (!order) {
       return { id: "asc" };

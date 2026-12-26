@@ -11,10 +11,10 @@ export type SubscriptionPrimitives = {
   resource: string;
   clientStateHash: string;
   expiresAt: Date;
-  status: string;
+  status: SubscriptionStates;
   lastRenewedAt: Date;
   lastNotificationAt?: Date | null;
-  consecutiveFailures?: number | null;
+  consecutiveFailures?: number;
   lastError?: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -130,10 +130,10 @@ export class SubscriptionMapper {
       SubscriptionResource.fromString(data.resource),
       SubscriptionClientSecretHash.fromString(data.clientStateHash),
       SubscriptionExpiresAt.fromDate(data.expiresAt),
-      SubscriptionStatus.fromValue(data.status as SubscriptionStates),
+      SubscriptionStatus.fromValue(data.status),
       SubscriptionLastRenewedAt.fromDate(data.lastRenewedAt),
       data.lastNotificationAt ? SubscriptionLastNotificationAt.fromDate(data.lastNotificationAt) : null,
-      data.consecutiveFailures ? SubscriptionConsecutiveFailures.fromValue(data.consecutiveFailures) : null,
+      data.consecutiveFailures != null ? SubscriptionConsecutiveFailures.fromValue(data.consecutiveFailures) : null,
       data.lastError ? SubscriptionLastError.fromString(data.lastError) : null,
       SubscriptionCreatedAt.fromDate(data.createdAt),
       SubscriptionUpdatedAt.fromDate(data.updatedAt),

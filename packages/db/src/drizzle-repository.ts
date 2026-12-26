@@ -1,5 +1,6 @@
 import { Repository, UnitOfWork } from "@aegis/domain/repository";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import type { Database } from ".";
 
 export class DrizzleClient {
   constructor(private readonly client: NodePgDatabase) {}
@@ -20,15 +21,17 @@ export class DrizzleRepository extends Repository {
     this.client = transaction;
   }
 
-  protected get database(): NodePgDatabase {
+  protected get database(): Database {
     if (!this.client) {
       throw new Error("No transaction client available");
     }
-    return this.client;
+    return this.client as Database;
   }
 }
 
-export class DrizzleUnitOfWork<Repositories extends Record<string, Repository>> extends UnitOfWork<Repositories> {
+export class DrizzleUnitOfWork<
+  Repositories extends Record<string, Repository>,
+> extends UnitOfWork<Repositories> {
   private readonly repositories: Repositories;
   private readonly client: DrizzleClient;
 
@@ -38,7 +41,9 @@ export class DrizzleUnitOfWork<Repositories extends Record<string, Repository>> 
     this.client = client;
   }
 
-  transaction = async <T = unknown>(callback: (repositories: Repositories) => Promise<T>): Promise<T> => {
+  transaction = async <T = unknown>(
+    callback: (repositories: Repositories) => Promise<T>,
+  ): Promise<T> => {
     return await this.client.connection.transaction(async (transaction) => {
       for (const repository of Object.values(this.repositories)) {
         repository.transacting(transaction);

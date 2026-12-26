@@ -13,7 +13,7 @@ import { v7 } from "uuid";
 export const providerSubscriptions = pgTable(
   "provider_subscriptions",
   {
-    id: uuid("id").primaryKey().$defaultFn(v7),
+    id: uuid("id").notNull().primaryKey().$defaultFn(v7),
     tenantId: uuid("tenant_id")
       .notNull()
       .references(() => mailTenants.id, { onDelete: "cascade" }),
