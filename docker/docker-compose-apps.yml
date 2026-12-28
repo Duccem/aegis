@@ -1,0 +1,91 @@
+name: aegis-apps-services
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: aegis-postgres
+    environment:
+      POSTGRES_DB: aegis
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345678
+    ports:
+      - "5432:5432"
+    volumes:
+      - database_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - app-network
+  redis:
+    image: redis:8-alpine
+    container_name: aegis-redis
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - app-network
+  server:
+    container_name: aegis-server
+    build:
+      context: ../
+      dockerfile: ./apps/server/Dockerfile
+    ports:
+      - 3000:3000
+    networks:
+      - app-network
+    env_file:
+      - ../apps/server/.env
+    environment:
+      - DATABASE_URL=postgres://postgres:12345678@db:5432/postgres?schema=public
+      - PORT=3000
+      - BETTER_AUTH_SECRET=secret_better_auth
+      - CORS_ORIGIN=http://client:3001
+      - GOOGLE_CLIENT_ID=google_client_id
+      - GOOGLE_CLIENT_SECRET=google_secret
+      - MICROSOFT_CLIENT_ID=microsoft_id
+      - MICROSOFT_CLIENT_SECRET=microsoft_secret
+      - ROLE=all
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 1m30s
+      timeout: 30s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+volumes:
+  database_data:
+    name: database_data
+    driver: local
+  redis_data:
+    name: redis_data
+    driver: local
+
+networks:
+  app-network:
+    driver: bridge

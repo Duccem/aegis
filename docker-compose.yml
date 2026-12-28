@@ -1,4 +1,4 @@
-name: aegis
+name: aegis-local-dev
 
 services:
   postgres:
@@ -49,6 +49,8 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
+    networks:
+      - redis-network
   redis-insight:
     image: redis/redisinsight:latest
     container_name: redis-insight

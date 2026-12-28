@@ -1,4 +1,4 @@
-name: aegis
+name: aegis-local-dev
 
 services:
   postgres:
