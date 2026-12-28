@@ -7,14 +7,6 @@ import {
   type Newable,
 } from "diod";
 
-// TODO: check how we can pass to the container the env configuration
-
-// class Perro {
-//   public name: string = "";
-// }
-// const builder = new ContainerBuilder();
-// builder.register(Perro).useInstance({ name: "pluton" });
-
 export class ServiceContainer {
   private builder: ContainerBuilder;
   private container?: Container;

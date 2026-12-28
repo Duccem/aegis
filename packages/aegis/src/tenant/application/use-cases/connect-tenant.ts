@@ -1,5 +1,5 @@
 import { Result } from "@aegis/domain/result";
-import type { RegisteredConnectors } from "../../domain/provider-connector";
+import type { ProviderConnectorRegistry } from "../../domain/provider-connector";
 import type { TenantRepository } from "../../domain/tenant-repository";
 import type { Clock } from "@aegis/domain/helpers";
 import { TenantExternalId, type MailProviders } from "../../domain/tenant";
@@ -8,7 +8,7 @@ import { InvalidTenantId, NotConnectionAttemptActive, TenantNotFound } from "../
 export class ConnectTenant {
   constructor(
     private readonly repository: TenantRepository,
-    private readonly connectors: RegisteredConnectors,
+    private readonly connectors: ProviderConnectorRegistry,
     private readonly clock: Clock,
   ) {}
 
@@ -27,7 +27,9 @@ export class ConnectTenant {
       return Result.failure(new InvalidTenantId(tenantId));
     }
 
-    const tenant = await this.repository.findByExternalId(TenantExternalId.fromString(savedTenantId));
+    const tenant = await this.repository.findByExternalId(
+      TenantExternalId.fromString(savedTenantId),
+    );
 
     if (!tenant) {
       return Result.failure(new TenantNotFound(tenantId));

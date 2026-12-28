@@ -8,4 +8,3 @@ export type MailboxResponse = {
 export abstract class ProviderClient {
   abstract listMailboxes(tenantId: string): Promise<MailboxResponse[]>;
 }
-

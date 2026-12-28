@@ -2,8 +2,9 @@ import { ConfidentialClientApplication } from "@azure/msal-node";
 import { ProviderClient, type MailboxResponse } from "../../domain/provider-client";
 
 export type MicrosoftClientOptions = {
-  client_id: string;
-  client_secret: string;
+  MICROSOFT_CLIENT_ID: string;
+  MICROSOFT_CLIENT_SECRET: string;
+  MICROSOFT_CONSENT_URL: string;
 };
 
 export type MicrosoftUsersResponse = {
@@ -13,7 +14,7 @@ export type MicrosoftUsersResponse = {
 export class MicrosoftProviderClient extends ProviderClient {
   private clients = new Map<string, ConfidentialClientApplication>();
 
-  constructor(private readonly options: MicrosoftClientOptions) {
+  constructor(private readonly credentials: MicrosoftCredentials) {
     super();
   }
 
@@ -23,8 +24,8 @@ export class MicrosoftProviderClient extends ProviderClient {
     if (!client) {
       client = new ConfidentialClientApplication({
         auth: {
-          clientId: this.options.client_id,
-          clientSecret: this.options.client_secret,
+          clientId: this.credentials.client_id,
+          clientSecret: this.credentials.client_secret,
           authority: `https://login.microsoftonline.com/${tenantId}`,
         },
       });
@@ -69,6 +70,22 @@ export class MicrosoftProviderClient extends ProviderClient {
       "/users?$select=id,mail,displayName,jobTitle,department",
     );
     return res.value;
+  }
+}
+
+export class MicrosoftCredentials {
+  constructor(private readonly credentials: MicrosoftClientOptions) {}
+
+  get client_id(): string {
+    return this.credentials.MICROSOFT_CLIENT_ID;
+  }
+
+  get client_secret(): string {
+    return this.credentials.MICROSOFT_CLIENT_SECRET;
+  }
+
+  get consent_url(): string {
+    return this.credentials.MICROSOFT_CONSENT_URL;
   }
 }
 

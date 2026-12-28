@@ -5,11 +5,14 @@ export abstract class ProviderConnector {
   abstract verifyState(key: string): Promise<string | null>;
 }
 
-export class RegisteredConnectors {
-  constructor(private readonly connectors: Record<MailProviders, ProviderConnector | undefined>) {}
+export abstract class ProviderConnectorRegistry {
+  protected connectors: Map<MailProviders, ProviderConnector> = new Map<
+    MailProviders,
+    ProviderConnector
+  >();
 
   getConnector(provider: MailProviders): ProviderConnector {
-    const connector = this.connectors[provider];
+    const connector = this.connectors.get(provider);
 
     if (!connector) {
       throw new Error("Not connector for that provider");

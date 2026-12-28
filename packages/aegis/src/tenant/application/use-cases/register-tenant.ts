@@ -1,5 +1,5 @@
 import { Result } from "@aegis/domain/result";
-import type { RegisteredConnectors } from "../../domain/provider-connector";
+import type { ProviderConnectorRegistry } from "../../domain/provider-connector";
 import type { TenantRepository } from "../../domain/tenant-repository";
 import { MailProviders, Tenant, TenantExternalId } from "../../domain/tenant";
 import { Clock, UUID } from "@aegis/domain/helpers";
@@ -8,7 +8,7 @@ import { TenantAlreadyExists } from "../../domain/errors";
 export class RegisterTenant {
   constructor(
     private readonly repository: TenantRepository,
-    private readonly connectors: RegisteredConnectors,
+    private readonly connectors: ProviderConnectorRegistry,
     private readonly uuid: UUID,
     private readonly clock: Clock,
   ) {}
@@ -22,17 +22,13 @@ export class RegisterTenant {
     verifiedDomains: string[],
     provider: MailProviders,
   ): Promise<Result<string, TenantAlreadyExists>> {
-    const existing = await this.repository.findByExternalId(
-      TenantExternalId.fromString(tenantId),
-    );
+    const existing = await this.repository.findByExternalId(TenantExternalId.fromString(tenantId));
 
     if (existing) {
       return Result.failure(new TenantAlreadyExists(tenantId));
     }
 
-    const url = await this.connectors
-      .getConnector(provider)
-      .connect(organizationId, tenantId);
+    const url = await this.connectors.getConnector(provider).connect(organizationId, tenantId);
 
     const tenant = Tenant.create(
       this.uuid.generate(),
