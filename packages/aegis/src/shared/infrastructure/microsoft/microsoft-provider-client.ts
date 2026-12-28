@@ -1,5 +1,5 @@
 import { ConfidentialClientApplication } from "@azure/msal-node";
-import { ProviderClient, type MailboxResponse } from "../../domain/provider-connector";
+import { ProviderClient, type MailboxResponse } from "../../domain/provider-client";
 
 export type MicrosoftClientOptions = {
   client_id: string;
@@ -47,7 +47,11 @@ export class MicrosoftProviderClient extends ProviderClient {
     const token = await this.getAppToken(tenantId);
     const res = await fetch(`https://graph.microsoft.com/v1.0${path}`, {
       ...init,
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json", ...init?.headers },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        ...init?.headers,
+      },
     });
 
     if (res.status === 429) {

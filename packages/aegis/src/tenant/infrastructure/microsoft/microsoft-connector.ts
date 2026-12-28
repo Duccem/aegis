@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { ProviderConnector } from "../domain/provider-connector";
+import { ProviderConnector } from "../../domain/provider-connector";
 import type Redis from "ioredis";
 
 export type MicrosoftConnectionOptions = {
@@ -7,13 +7,11 @@ export type MicrosoftConnectionOptions = {
   consent_redirect: string;
 };
 
-export class MicrosoftConnector extends ProviderConnector {
+export class MicrosoftConnector implements ProviderConnector {
   constructor(
     private readonly redis: Redis,
     private readonly options: MicrosoftConnectionOptions,
-  ) {
-    super();
-  }
+  ) {}
   async connect(organizationId: string, tenantId: string): Promise<string> {
     const key = crypto.randomBytes(32).toString("hex");
     await this.saveState(key, {
@@ -21,9 +19,7 @@ export class MicrosoftConnector extends ProviderConnector {
       userTid: tenantId,
     });
 
-    const url = new URL(
-      "https://login.microsoftonline.com/organizations/v2.0/adminconsent",
-    );
+    const url = new URL("https://login.microsoftonline.com/organizations/v2.0/adminconsent");
     url.searchParams.set("client_id", this.options.client_id);
     url.searchParams.set("scope", "https://graph.microsoft.com/.default");
     url.searchParams.set("redirect_uri", this.options.consent_redirect);

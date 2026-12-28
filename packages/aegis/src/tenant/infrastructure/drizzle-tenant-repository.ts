@@ -1,10 +1,11 @@
 import { DrizzleRepository } from "@aegis/db/drizzle-repository";
 import type { TenantRepository } from "../domain/tenant-repository";
 import {
+  Tenant,
   TenantExternalId,
+  TenantId,
   TenantMapper,
   TenantOrganizationId,
-  type Tenant,
   type TenantPrimitives,
 } from "../domain/tenant";
 import { mailboxes, mailTenants } from "@aegis/db/schema/mail-tenants";
@@ -13,6 +14,12 @@ import type { Collection } from "@aegis/domain/repository";
 import { count, eq } from "drizzle-orm";
 import { DrizzleCriteriaConverter } from "@aegis/db/drizzle-criteria-converter";
 import type { Properties } from "@aegis/domain/types";
+import {
+  type MailboxId,
+  type Mailbox,
+  MailboxMapper,
+  type MailboxPrimitives,
+} from "../domain/mailbox";
 
 export class DrizzleTenantRepository extends DrizzleRepository implements TenantRepository {
   async save(tenant: Tenant): Promise<void> {
@@ -100,6 +107,22 @@ export class DrizzleTenantRepository extends DrizzleRepository implements Tenant
       ),
       total: total.at(0)?.count ?? 0,
     };
+  }
+
+  async find(id: TenantId): Promise<Tenant | null> {
+    const res = await this.database.query.mailTenants.findFirst({ where: { id: id.value } });
+
+    if (!res) return null;
+
+    return TenantMapper.fromPrimitives(res as unknown as TenantPrimitives);
+  }
+
+  async findMailbox(mailboxId: MailboxId): Promise<Mailbox | null> {
+    const res = await this.database.query.mailboxes.findFirst({ where: { id: mailboxId.value } });
+
+    if (!res) return null;
+
+    return MailboxMapper.fromPrimitives(res as unknown as MailboxPrimitives);
   }
 }
 
