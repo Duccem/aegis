@@ -1,4 +1,4 @@
-name: aegis-apps-services
+name: aegis-tests
 
 services:
   postgres:
@@ -55,7 +55,7 @@ services:
     env_file:
       - ../apps/server/.env
     environment:
-      - DATABASE_URL=postgres://postgres:12345678@db:5432/postgres?schema=public
+      - DATABASE_URL=postgres://postgres:12345678@postgres:5432/aegis?schema=public
       - PORT=3000
       - BETTER_AUTH_SECRET=secret_better_auth
       - CORS_ORIGIN=http://client:3001
@@ -66,6 +66,8 @@ services:
       - ROLE=all
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - BETTER_AUTH_URL=http://client:3000
+      - MICROSOFT_CONSENT_URL=http://localhost:3000/api/microsoft/consent
     depends_on:
       postgres:
         condition: service_healthy
