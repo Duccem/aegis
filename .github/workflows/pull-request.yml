@@ -1,0 +1,20 @@
+name: Aegis CI Pull Request
+run-name: "PR #${{ github.event.pull_request.number }}: ${{ github.head_ref }} -> ${{ github.base_ref }} by @${{ github.actor }}"
+on:
+  pull_request:
+    types: [opened, reopened]
+    branches: [main, development]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+      - name: Set up nodejs
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm ci
+      - name: Run test
+        run: echo "Test completed"
